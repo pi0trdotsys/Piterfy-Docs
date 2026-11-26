@@ -1,0 +1,8 @@
+[Unit]
+Description=Piterfy SMART collector (zapisuje metryki textfile dla node_exporter)
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStartPre=/bin/mkdir -p /var/lib/node_exporter/textfile
+ExecStart=/usr/bin/python3 /home/user/piterfy-stack/monitoring/smart/disk-smart-textfile.py

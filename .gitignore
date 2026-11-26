@@ -10,3 +10,7 @@ Thumbs.db
 # Tymczasowe
 *.tmp
 *.log
+
+# Monitoring — nie commituj sekretów
+monitoring/.env
+__pycache__/

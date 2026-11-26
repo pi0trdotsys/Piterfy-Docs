@@ -1,0 +1,20 @@
+apiVersion: 1
+contactPoints:
+  - orgId: 1
+    name: Piterfy Email
+    receivers:
+      - uid: piterfy-email
+        type: email
+        settings:
+          addresses: alert@example.com
+          singleEmail: true
+        disableResolveMessage: false
+  - orgId: 1
+    name: Piterfy Telegram
+    receivers:
+      - uid: piterfy-telegram
+        type: telegram
+        settings:
+          bottoken: $__env{TELEGRAM_BOT_TOKEN}
+          chatid: $__env{TELEGRAM_CHAT_ID}
+        disableResolveMessage: false

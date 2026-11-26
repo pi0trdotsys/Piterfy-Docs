@@ -1,0 +1,11 @@
+[Unit]
+Description=Repair NTFS ($MFTMirr + dirty flag) on the Piterfy music USB before mount
+DefaultDependencies=no
+Requires=dev-disk-by\x2duuid-881AF3301AF319C0.device
+After=dev-disk-by\x2duuid-881AF3301AF319C0.device
+
+[Service]
+Type=oneshot
+# Nie ruszaj woluminu, jeśli jest już zamontowany (ntfsfix na zamontowanym = ryzyko)
+ExecCondition=/bin/sh -c '! mountpoint -q /srv/media/USB'
+ExecStart=/usr/bin/ntfsfix -d /dev/disk/by-uuid/881AF3301AF319C0
