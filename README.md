@@ -1,63 +1,90 @@
-# Piterfy — dokumentacja
+# Piterfy Docs
 
-> Samodzielnie hostowana platforma muzyczna: strumieniowanie własnej biblioteki,
-> codzienne odkrywanie nowej muzyki przez Soulseek, automatyczne tagowanie i miksy.
+**Architecture and operations docs of the Piterfy music platform · Dokumentacja architektury i działania platformy muzycznej Piterfy**
 
-To repozytorium zawiera **dokumentację** projektu Piterfy — bez kodu i bez danych
-uwierzytelniających. Diagramy SVG opisują architekturę kontenerów, przepływ muzyki
-oraz naprawę montowania dysku USB z biblioteką.
+🇬🇧 English · [🇵🇱 Polski](README.pl.md)
 
-## Architektura
+[![License](https://img.shields.io/github/license/pi0trdotsys/Piterfy-Docs)](LICENSE)
 
-<img src="docs/architecture.svg" alt="Architektura Piterfy" width="100%">
+> A self-hosted music platform: streaming your own library, daily discovery of new
+> music through Soulseek, automatic tagging and mixes.
 
-### Usługi (kontenery)
+This repository contains the **documentation** of the Piterfy project — no code and no
+credentials. The SVG diagrams describe the container architecture, the flow of music
+and the fix for mounting the USB drive that holds the library.
 
-| Kontener | Rola |
+## Features
+
+What is documented here:
+
+- the container architecture of the platform (Navidrome, Caddy, Cloudflare tunnel, slskd, discover, beets, DJ, Connect)
+- the flow of music from Soulseek downloads to the served library
+- the USB drive with the music library, including a real incident ("volume is dirty") and its fixes
+- monitoring setup in [`monitoring/`](monitoring/) (Prometheus, Grafana dashboards and alert rules, SMART disk collector)
+- operations scripts and notes in [`ops/`](ops/) (fstab setup, USB fixes, start-after-USB script)
+
+## Tech stack
+
+- Documentation in Markdown with hand-written SVG diagrams (no external libraries)
+- Docker containers; Navidrome, Caddy, cloudflared, slskd, beets
+- Prometheus and Grafana for monitoring (`monitoring/docker-compose.yml`)
+- Shell scripts and systemd units for operations
+
+## Getting started
+
+There is nothing to build — read the documents on GitHub. Start with the architecture below, then see [`monitoring/README.md`](monitoring/README.md) and [`ops/README-usb.md`](ops/README-usb.md).
+
+## Architecture
+
+<img src="docs/architecture.svg" alt="Piterfy architecture" width="100%">
+
+### Services (containers)
+
+| Container | Role |
 |---|---|
-| `piterfy-navidrome` | serwer muzyki (Navidrome), udostępnia bibliotekę i API |
-| `piterfy-caddy` | reverse proxy + wstrzykiwanie własnego UI (Piterfy) |
-| `piterfy-cloudflared` | tunel Cloudflare (dostęp z zewnątrz) |
-| `piterfy-slskd` | klient Soulseek — wyszukiwanie i pobieranie utworów |
-| `piterfy-discover` | codzienne odkrywanie muzyki, playlisty „Odkrywaj”, raporty, podcasty |
-| `piterfy-beets` | import i tagowanie (beets), ReplayGain, analiza widma |
-| `piterfy-dj` | miksy / radio |
-| `piterfy-connect` | mostek API |
+| `piterfy-navidrome` | music server (Navidrome), exposes the library and the API |
+| `piterfy-caddy` | reverse proxy + injection of the custom UI (Piterfy) |
+| `piterfy-cloudflared` | Cloudflare tunnel (access from outside) |
+| `piterfy-slskd` | Soulseek client — searching for and downloading tracks |
+| `piterfy-discover` | daily music discovery, "Discover" playlists, reports, podcasts |
+| `piterfy-beets` | import and tagging (beets), ReplayGain, spectrum analysis |
+| `piterfy-dj` | mixes / radio |
+| `piterfy-connect` | API bridge |
 
-## Przepływ muzyki
+## Music flow
 
-<img src="docs/data-flow.svg" alt="Przepływ muzyki" width="100%">
+<img src="docs/data-flow.svg" alt="Music flow" width="100%">
 
-1. `discover` i `dj` wyszukują utwory w Soulseek przez `slskd`.
-2. `slskd` zapisuje pobrania do katalogu `incoming/`.
-3. `beets` przenosi je do biblioteki, poprawia tagi, liczy ReplayGain i widmo.
-4. `navidrome` serwuje bibliotekę przez `caddy` i tunel Cloudflare do użytkownika.
+1. `discover` and `dj` search for tracks on Soulseek through `slskd`.
+2. `slskd` saves downloads to the `incoming/` directory.
+3. `beets` moves them into the library, fixes tags, and computes ReplayGain and the spectrum.
+4. `navidrome` serves the library to the user through `caddy` and the Cloudflare tunnel.
 
-## Dysk USB z biblioteką
+## USB drive with the library
 
-Biblioteka muzyczna leży na zewnętrznym dysku USB, montowanym w `/srv/media/USB`
-(katalog muzyki: `/srv/media/USB/Muzyka`). Trzy kontenery — `piterfy-navidrome`,
-`piterfy-discover` i `piterfy-beets` — montują ten katalog z opcją
-`create_host_path: false`. Celowo **nie** startują, gdy dysku nie ma, żeby Navidrome
-nie oznaczył całej biblioteki jako brakującej.
+The music library lives on an external USB drive mounted at `/srv/media/USB`
+(music directory: `/srv/media/USB/Muzyka`). Three containers — `piterfy-navidrome`,
+`piterfy-discover` and `piterfy-beets` — mount this directory with the option
+`create_host_path: false`. They deliberately do **not** start when the drive is missing, so that
+Navidrome does not mark the whole library as missing.
 
-### Incydent: „volume is dirty” i kontenery Exited (127)
+### Incident: "volume is dirty" and containers Exited (127)
 
-Po nieczystym restarcie (zanik zasilania) sterownik jądra `ntfs3` odmówił montowania
-woluminu NTFS oznaczonego jako „dirty”:
+After an unclean restart (power loss) the `ntfs3` kernel driver refused to mount
+the NTFS volume flagged as "dirty":
 
 ```
 ntfs3(sda2): It is recommended to use chkdsk.
 ntfs3(sda2): volume is dirty and "force" flag is not set!
 ```
 
-W efekcie dysk nie był zamontowany, a trzy kontenery wymagające
-`/srv/media/USB/Muzyka` kończyły działanie z `Exited (127)` (błąd OCI runtime:
-brak ścieżki bind-mount).
+As a result the drive was not mounted, and the three containers that need
+`/srv/media/USB/Muzyka` exited with `Exited (127)` (OCI runtime error:
+bind-mount path missing).
 
-<img src="docs/usb-mount-fix.svg" alt="Naprawa montowania dysku USB" width="100%">
+<img src="docs/usb-mount-fix.svg" alt="Fixing the USB drive mount" width="100%">
 
-**Naprawa doraźna:**
+**Quick fix:**
 
 ```bash
 sudo ntfsfix -d /dev/disk/by-uuid/881AF3301AF319C0
@@ -65,17 +92,25 @@ sudo systemctl start srv-media-USB.mount
 docker start piterfy-navidrome piterfy-discover piterfy-beets
 ```
 
-**Rozwiązanie trwałe** — zamiana sterownika na `ntfs-3g`, który domyślnie wykonuje
-`recover` i sam montuje „brudny” wolumin:
+**Permanent solution** — switching the driver to `ntfs-3g`, which performs
+`recover` by default and mounts a "dirty" volume on its own:
 
 ```
 UUID=881AF3301AF319C0 /srv/media/USB ntfs-3g rw,nosuid,nodev,noexec,nofail,x-systemd.device-timeout=15s,uid=1000,gid=1000,umask=022 0 0
 ```
 
-Po każdym restarcie skrypt `start-after-usb.sh` (crontab `@reboot`) czeka na dysk i
-dopiero wtedy startuje kontenery muzyczne.
+After every restart the `start-after-usb.sh` script (crontab `@reboot`) waits for the drive and
+only then starts the music containers.
 
-## Repozytorium
+## Repository
 
-Dokumentacja jest celowo oddzielona od kodu i sekretów (`.env`, tokeny, baza
-plików). Diagramy są pisane ręcznie w SVG, bez zewnętrznych bibliotek.
+The documentation is deliberately kept separate from code and secrets (`.env`, tokens, the
+file database). The diagrams are written by hand in SVG, without external libraries.
+
+## Project status
+
+Active
+
+## License
+
+MIT — see [LICENSE](LICENSE).
