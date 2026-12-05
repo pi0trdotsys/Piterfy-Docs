@@ -9,7 +9,7 @@
 > Samodzielnie hostowana platforma muzyczna: strumieniowanie własnej biblioteki,
 > codzienne odkrywanie nowej muzyki przez Soulseek, automatyczne tagowanie i miksy.
 
-To repozytorium zawiera **dokumentację** projektu Piterfy — bez kodu i bez danych
+To repozytorium zawiera **dokumentację** projektu Piterfy - bez kodu i bez danych
 uwierzytelniających. Diagramy SVG opisują architekturę kontenerów, przepływ muzyki
 oraz naprawę montowania dysku USB z biblioteką.
 
@@ -32,7 +32,7 @@ Co jest tu opisane:
 
 ## Jak zacząć
 
-Nie ma czego budować — dokumenty czyta się na GitHubie. Zacznij od architektury poniżej, potem zajrzyj do [`monitoring/README.md`](monitoring/README.md) i [`ops/README-usb.md`](ops/README-usb.md).
+Nie ma czego budować - dokumenty czyta się na GitHubie. Zacznij od architektury poniżej, potem zajrzyj do [`monitoring/README.md`](monitoring/README.md) i [`ops/README-usb.md`](ops/README-usb.md).
 
 ## Architektura
 
@@ -45,7 +45,7 @@ Nie ma czego budować — dokumenty czyta się na GitHubie. Zacznij od architekt
 | `piterfy-navidrome` | serwer muzyki (Navidrome), udostępnia bibliotekę i API |
 | `piterfy-caddy` | reverse proxy + wstrzykiwanie własnego UI (Piterfy) |
 | `piterfy-cloudflared` | tunel Cloudflare (dostęp z zewnątrz) |
-| `piterfy-slskd` | klient Soulseek — wyszukiwanie i pobieranie utworów |
+| `piterfy-slskd` | klient Soulseek - wyszukiwanie i pobieranie utworów |
 | `piterfy-discover` | codzienne odkrywanie muzyki, playlisty „Odkrywaj”, raporty, podcasty |
 | `piterfy-beets` | import i tagowanie (beets), ReplayGain, analiza widma |
 | `piterfy-dj` | miksy / radio |
@@ -63,8 +63,8 @@ Nie ma czego budować — dokumenty czyta się na GitHubie. Zacznij od architekt
 ## Dysk USB z biblioteką
 
 Biblioteka muzyczna leży na zewnętrznym dysku USB, montowanym w `/srv/media/USB`
-(katalog muzyki: `/srv/media/USB/Muzyka`). Trzy kontenery — `piterfy-navidrome`,
-`piterfy-discover` i `piterfy-beets` — montują ten katalog z opcją
+(katalog muzyki: `/srv/media/USB/Muzyka`). Trzy kontenery - `piterfy-navidrome`,
+`piterfy-discover` i `piterfy-beets` - montują ten katalog z opcją
 `create_host_path: false`. Celowo **nie** startują, gdy dysku nie ma, żeby Navidrome
 nie oznaczył całej biblioteki jako brakującej.
 
@@ -92,7 +92,7 @@ sudo systemctl start srv-media-USB.mount
 docker start piterfy-navidrome piterfy-discover piterfy-beets
 ```
 
-**Rozwiązanie trwałe** — zamiana sterownika na `ntfs-3g`, który domyślnie wykonuje
+**Rozwiązanie trwałe** - zamiana sterownika na `ntfs-3g`, który domyślnie wykonuje
 `recover` i sam montuje „brudny” wolumin:
 
 ```
@@ -113,4 +113,4 @@ Aktywny
 
 ## Licencja
 
-MIT — zobacz [LICENSE](LICENSE).
+MIT - zobacz [LICENSE](LICENSE).
