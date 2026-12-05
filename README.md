@@ -9,7 +9,7 @@
 > A self-hosted music platform: streaming your own library, daily discovery of new
 > music through Soulseek, automatic tagging and mixes.
 
-This repository contains the **documentation** of the Piterfy project — no code and no
+This repository contains the **documentation** of the Piterfy project - no code and no
 credentials. The SVG diagrams describe the container architecture, the flow of music
 and the fix for mounting the USB drive that holds the library.
 
@@ -32,7 +32,7 @@ What is documented here:
 
 ## Getting started
 
-There is nothing to build — read the documents on GitHub. Start with the architecture below, then see [`monitoring/README.md`](monitoring/README.md) and [`ops/README-usb.md`](ops/README-usb.md).
+There is nothing to build - read the documents on GitHub. Start with the architecture below, then see [`monitoring/README.md`](monitoring/README.md) and [`ops/README-usb.md`](ops/README-usb.md).
 
 ## Architecture
 
@@ -45,7 +45,7 @@ There is nothing to build — read the documents on GitHub. Start with the archi
 | `piterfy-navidrome` | music server (Navidrome), exposes the library and the API |
 | `piterfy-caddy` | reverse proxy + injection of the custom UI (Piterfy) |
 | `piterfy-cloudflared` | Cloudflare tunnel (access from outside) |
-| `piterfy-slskd` | Soulseek client — searching for and downloading tracks |
+| `piterfy-slskd` | Soulseek client - searching for and downloading tracks |
 | `piterfy-discover` | daily music discovery, "Discover" playlists, reports, podcasts |
 | `piterfy-beets` | import and tagging (beets), ReplayGain, spectrum analysis |
 | `piterfy-dj` | mixes / radio |
@@ -63,8 +63,8 @@ There is nothing to build — read the documents on GitHub. Start with the archi
 ## USB drive with the library
 
 The music library lives on an external USB drive mounted at `/srv/media/USB`
-(music directory: `/srv/media/USB/Muzyka`). Three containers — `piterfy-navidrome`,
-`piterfy-discover` and `piterfy-beets` — mount this directory with the option
+(music directory: `/srv/media/USB/Muzyka`). Three containers - `piterfy-navidrome`,
+`piterfy-discover` and `piterfy-beets` - mount this directory with the option
 `create_host_path: false`. They deliberately do **not** start when the drive is missing, so that
 Navidrome does not mark the whole library as missing.
 
@@ -92,7 +92,7 @@ sudo systemctl start srv-media-USB.mount
 docker start piterfy-navidrome piterfy-discover piterfy-beets
 ```
 
-**Permanent solution** — switching the driver to `ntfs-3g`, which performs
+**Permanent solution** - switching the driver to `ntfs-3g`, which performs
 `recover` by default and mounts a "dirty" volume on its own:
 
 ```
@@ -113,4 +113,4 @@ Active
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT - see [LICENSE](LICENSE).
