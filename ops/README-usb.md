@@ -80,9 +80,14 @@ większej niż zawartość dysku USB).
 sudo ~/piterfy-stack/ops/migrate-usb-to-ext4.sh /sciezka/do/kopii
 ```
 
-Skrypt: montuje dysk, robi pełną kopię z weryfikacją sumami kontrolnymi, dopiero po
-wpisaniu `TAK` formatuje na ext4, aktualizuje fstab i przywraca dane (z ponowną
-weryfikacją). Bez potwierdzenia nic nie kasuje.
+Skrypt znajduje partycję po UUID (nazwa `/dev/sda2` może się zmienić po restarcie),
+montuje ją, robi pełną kopię i porównuje ją z oryginałem sumami kontrolnymi. Dopiero
+po przepisaniu UUID partycji odmontowuje ją, formatuje na ext4, aktualizuje fstab
+i przywraca dane (z ponownym porównaniem).
+
+Każda różnica i każdy błąd przed formatowaniem kończą skrypt, zanim cokolwiek zostanie
+skasowane. Skrypt odmawia też, gdy z tego samego dysku zamontowane jest coś jeszcze
+(np. `/`, `/boot` albo swap) oraz gdy katalog na kopię leży na formatowanej partycji.
 
 ### Odrzucone: `ntfs3` + `force`
 
